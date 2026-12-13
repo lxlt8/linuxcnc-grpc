@@ -1,5 +1,0 @@
-alias(
-    name = "linuxcnc",
-    actual = "@linuxcnc//:linuxcnc",
-    visibility = ["//visibility:public"],
-)

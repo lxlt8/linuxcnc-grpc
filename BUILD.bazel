@@ -1,6 +1,6 @@
 alias(
     name = "server",
-    actual = "//cpp:server",
+    actual = "//python:server",
 )
 
 alias(

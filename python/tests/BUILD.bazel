@@ -1,4 +1,4 @@
-load("@rules_python//python:defs.bzl", "py_test")
+load("@rules_python//python:defs.bzl", "py_binary", "py_test")
 
 py_test(
     name = "test_status_reader",
@@ -56,6 +56,17 @@ py_test(
         "//python:server_lib",
         "//python/backend:fake_backend",
         "//python/backend:interfaces",
+        "//python/proto:linuxcnc_py_grpc",
+        "//python/proto:linuxcnc_py_proto",
+        "@pip//grpcio",
+    ],
+)
+
+py_binary(
+    name = "live_smoke_client",
+    srcs = ["live_smoke_client.py"],
+    main = "live_smoke_client.py",
+    deps = [
         "//python/proto:linuxcnc_py_grpc",
         "//python/proto:linuxcnc_py_proto",
         "@pip//grpcio",

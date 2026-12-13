@@ -240,9 +240,10 @@ All command methods execute under a dedicated command lock and call `command.wai
 - [x] **Verify:** `bazelisk test //python/...` passes (7/7 tests) and `bazelisk run //python:server -- --help` succeeds.
 
 ### Phase 7 — Live LinuxCNC Validation & Cutover
-- [ ] Run against a live LinuxCNC simulation (both system-installed and/or RIP `/home/dragos/Apps/linuxcnc`) using `--config=system_python`.
-- [ ] Verify end-to-end with `grpcurl` or a client (`ktcnc`): status polling, mode/state transitions, homing, jogging, MDI, program load/auto, coolant/spindle, error channel, and HAL components/pins.
-- [ ] Switch root `BUILD.bazel` `//:server` alias once validated (`//:py_server` is already exposed) and document setup/run commands in `README.md`.
+- [x] Added multi-version Python toolchains & `pip.parse` (`3.11`..`3.14`, default `3.14` matching local RIP) plus `--config=py311..py314` and `--config=system_python` in `.bazelrc`.
+- [x] Added internal HAL anchor component (`linuxcnc_grpc_<pid>`) in `python/backend/linuxcnc_backend.py` so `hal.component_exists`/`get_value`/`set_p` work reliably before client components exist.
+- [x] Validated end-to-end against a live headless LinuxCNC `2.9.10` lathe simulation (`sim/axis/lathe.ini`, `DISPLAY = dummy`) with `//python/tests:live_smoke_client`: all 9 live checks passed (`ReadStatus`, `GetIniValue`, `StreamStatus`, E-stop/power-on, homing, teleop/jog, MDI move + overrides/coolant/spindle/tool-table, `StreamErrors`, HAL component/pin lifecycle + system pin read, and graceful `SIGINT` shutdown).
+- [x] Switched root `BUILD.bazel` `//:server` alias to `//python:server` (retaining `//:cpp_server`) and documented setup/run instructions in `README.md`.
 
 ---
 

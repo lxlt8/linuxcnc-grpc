@@ -631,8 +631,31 @@ class _RealHalComponent:
 class _RealHalBackend:
     def __init__(self, hal_mod: Any) -> None:
         self._hal = hal_mod
+        self._lock = threading.Lock()
+        self._anchor_comp: Any = None
+
+    def _ensure_hal_attached(self) -> None:
+        """Ensure HAL shared memory is initialized for module-level hal.* calls.
+
+        LinuxCNC's `halmodule.cc` requires `hal_shmem_base` to be initialized
+        by creating at least one `hal.component(...)` in the process before
+        calling `component_exists`, `get_value`, or `set_p`.
+        """
+        with self._lock:
+            if self._anchor_comp is not None:
+                return
+            anchor_name = f"linuxcnc_grpc_{os.getpid()}"
+            try:
+                comp = self._hal.component(anchor_name)
+                comp.ready()
+                self._anchor_comp = comp
+            except Exception as exc:
+                raise BackendUnavailableError(
+                    f"Failed to attach to LinuxCNC HAL ({anchor_name}): {exc}"
+                ) from exc
 
     def create_component(self, name: str) -> HalComponentHandle:
+        self._ensure_hal_attached()
         try:
             comp = self._hal.component(name)
         except Exception as exc:
@@ -642,6 +665,7 @@ class _RealHalBackend:
         return _RealHalComponent(comp, name)
 
     def component_exists(self, name: str) -> bool:
+        self._ensure_hal_attached()
         try:
             return bool(self._hal.component_exists(name))
         except Exception as exc:
@@ -650,6 +674,7 @@ class _RealHalBackend:
             ) from exc
 
     def get_value(self, pin_name: str) -> Any:
+        self._ensure_hal_attached()
         try:
             return self._hal.get_value(pin_name)
         except NameError as exc:
@@ -660,12 +685,23 @@ class _RealHalBackend:
             ) from exc
 
     def set_p(self, pin_name: str, value: str) -> None:
+        self._ensure_hal_attached()
         try:
             self._hal.set_p(pin_name, value)
         except Exception as exc:
             raise BackendUnavailableError(
                 f"Failed to set HAL pin '{pin_name}': {exc}"
             ) from exc
+
+    def close(self) -> None:
+        with self._lock:
+            comp = self._anchor_comp
+            self._anchor_comp = None
+        if comp is not None:
+            try:
+                comp.exit()
+            except Exception:
+                logger.exception("Error exiting internal HAL anchor component")
 
 
 class LinuxCncBackend:
@@ -724,5 +760,6 @@ class LinuxCncBackend:
         return self._hal
 
     def close(self) -> None:
-        """No-op hook; managed HAL components are exited by HalHandler."""
-        return None
+        """Release the internal HAL anchor component on server shutdown."""
+        if self._hal is not None:
+            self._hal.close()
