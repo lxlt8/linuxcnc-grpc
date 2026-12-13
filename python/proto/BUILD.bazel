@@ -1,0 +1,24 @@
+load("@rules_python//python:defs.bzl", "py_test")
+
+package(default_visibility = ["//python:__subpackages__"])
+
+alias(
+    name = "linuxcnc_py_proto",
+    actual = "@linuxcnc_proto//:linuxcnc_py_proto",
+)
+
+alias(
+    name = "linuxcnc_py_grpc",
+    actual = "@linuxcnc_proto//:linuxcnc_py_grpc",
+)
+
+py_test(
+    name = "proto_smoke_test",
+    size = "small",
+    srcs = ["proto_smoke_test.py"],
+    deps = [
+        ":linuxcnc_py_grpc",
+        ":linuxcnc_py_proto",
+        "@pip//grpcio",
+    ],
+)

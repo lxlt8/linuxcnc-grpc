@@ -4,5 +4,12 @@ try-import %workspace%/user.bazelrc
 # set c++17
 build --action_env=BAZEL_CXXOPTS="-std=c++17"
 
-# enable clang
-build --repo_env=CC=clang
+# Use explicit __init__.py / PEP 420 namespace packages (avoids rules_python 2.x warning)
+build --incompatible_default_to_explicit_init_py
+
+# Optional: build with clang when installed (`bazel build --config=clang ...`)
+build:clang --repo_env=CC=clang
+
+# Optional: use host system Python runtime so LinuxCNC/HAL C extensions match ABI
+# (`bazel run --config=system_python //python:server`)
+common:system_python --extra_toolchains=@rules_python//python/runtime_env_toolchains:all

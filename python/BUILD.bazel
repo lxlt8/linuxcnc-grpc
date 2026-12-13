@@ -1,0 +1,47 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_library")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["requirements.txt"])
+
+py_library(
+    name = "service",
+    srcs = [
+        "__init__.py",
+        "service.py",
+    ],
+    deps = [
+        "//python/backend:interfaces",
+        "//python/hal:hal_handler",
+        "//python/proto:linuxcnc_py_grpc",
+        "//python/proto:linuxcnc_py_proto",
+        "//python/reader:error_reader",
+        "//python/reader:status_reader",
+        "//python/writer:command_writer",
+        "@pip//grpcio",
+    ],
+)
+
+py_library(
+    name = "server_lib",
+    srcs = ["server.py"],
+    deps = [
+        ":service",
+        "//python/backend:fake_backend",
+        "//python/backend:interfaces",
+        "//python/backend:linuxcnc_backend",
+        "//python/hal:hal_handler",
+        "//python/proto:linuxcnc_py_grpc",
+        "//python/reader:error_reader",
+        "//python/reader:status_reader",
+        "//python/writer:command_writer",
+        "@pip//grpcio",
+    ],
+)
+
+py_binary(
+    name = "server",
+    srcs = ["server.py"],
+    main = "server.py",
+    deps = [":server_lib"],
+)

@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "linuxcnc",
+    srcs = glob([
+        "lib/**/*.so",
+        "lib/**/*.so.0",
+    ]),
+    hdrs = glob([
+        "include/**/*.h",
+        "include/**/*.hh",
+        "src/*.h",
+    ]),
+    copts = [
+        "-Iexternal/linuxcnc/include",
+        "-Iexternal/linuxcnc/src",
+    ],
+    visibility = ["//visibility:public"],
+)
