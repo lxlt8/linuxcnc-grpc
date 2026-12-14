@@ -40,7 +40,8 @@ use_repo(pip, "pip")
 
 bazel_dep(name = "linuxcnc_proto", version = "0.1.0")
 
-local_path_override(
+git_override(
     module_name = "linuxcnc_proto",
-    path = "/home/dragos/IdeaProjects/linuxcnc-proto",
+    commit = "caa21bd5a3b475080356afd12e10a89185d5395e",
+    remote = "https://github.com/dragossusi/linuxcnc-proto.git",
 )
