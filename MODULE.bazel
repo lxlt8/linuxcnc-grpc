@@ -1,15 +1,47 @@
 module(
     name = "linuxcnc-grpc",
-    version = "0.0.1"
+    version = "0.0.1",
 )
 
-bazel_dep(name = "protobuf", version = "33.0")
-bazel_dep(name = "grpc", version = "1.76.0")
-bazel_dep(name = "rules_cc", version = "0.0.17")
-bazel_dep(name = "rules_foreign_cc", version = "0.15.1")
+bazel_dep(name = "protobuf", version = "37.0")
+bazel_dep(name = "grpc", version = "1.86.0")
+bazel_dep(name = "rules_python", version = "2.5.2")
 
-bazel_dep(name = "linuxcnc")
-local_path_override(module_name = "linuxcnc", path="/home/dragos/Apps/linuxcnc")
+# Hermetic Python toolchains (3.11..3.14 covering Debian 12/13, Ubuntu, and Arch/RIP).
+PYTHON_VERSIONS = [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+]
 
-bazel_dep(name = "linuxcnc_proto")
-local_path_override(module_name = "linuxcnc_proto", path="/home/dragos/IdeaProjects/linuxcnc-proto")
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+
+[
+    python.toolchain(
+        is_default = python_version == "3.14",
+        python_version = python_version,
+    )
+    for python_version in PYTHON_VERSIONS
+]
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+
+[
+    pip.parse(
+        hub_name = "pip",
+        python_version = python_version,
+        requirements_lock = "//python:requirements.txt",
+    )
+    for python_version in PYTHON_VERSIONS
+]
+
+use_repo(pip, "pip")
+
+bazel_dep(name = "linuxcnc_proto", version = "0.1.0")
+
+git_override(
+    module_name = "linuxcnc_proto",
+    commit = "caa21bd5a3b475080356afd12e10a89185d5395e",
+    remote = "https://github.com/dragossusi/linuxcnc-proto.git",
+)

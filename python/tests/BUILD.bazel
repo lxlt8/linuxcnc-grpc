@@ -1,0 +1,74 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_test")
+
+py_test(
+    name = "test_status_reader",
+    size = "small",
+    srcs = ["test_status_reader.py"],
+    deps = [
+        "//python/backend:fake_backend",
+        "//python/backend:interfaces",
+        "//python/proto:linuxcnc_py_proto",
+        "//python/reader:status_reader",
+    ],
+)
+
+py_test(
+    name = "test_error_reader",
+    size = "small",
+    srcs = ["test_error_reader.py"],
+    deps = [
+        "//python/backend:fake_backend",
+        "//python/backend:interfaces",
+        "//python/proto:linuxcnc_py_proto",
+        "//python/reader:error_reader",
+    ],
+)
+
+py_test(
+    name = "test_command_writer",
+    size = "small",
+    srcs = ["test_command_writer.py"],
+    deps = [
+        "//python/backend:fake_backend",
+        "//python/backend:interfaces",
+        "//python/proto:linuxcnc_py_proto",
+        "//python/writer:command_writer",
+    ],
+)
+
+py_test(
+    name = "test_hal_handler",
+    size = "small",
+    srcs = ["test_hal_handler.py"],
+    deps = [
+        "//python/backend:fake_backend",
+        "//python/backend:interfaces",
+        "//python/hal:hal_handler",
+        "//python/proto:linuxcnc_py_proto",
+    ],
+)
+
+py_test(
+    name = "test_server_integration",
+    size = "small",
+    srcs = ["test_server_integration.py"],
+    deps = [
+        "//python:server_lib",
+        "//python/backend:fake_backend",
+        "//python/backend:interfaces",
+        "//python/proto:linuxcnc_py_grpc",
+        "//python/proto:linuxcnc_py_proto",
+        "@pip//grpcio",
+    ],
+)
+
+py_binary(
+    name = "live_smoke_client",
+    srcs = ["live_smoke_client.py"],
+    main = "live_smoke_client.py",
+    deps = [
+        "//python/proto:linuxcnc_py_grpc",
+        "//python/proto:linuxcnc_py_proto",
+        "@pip//grpcio",
+    ],
+)

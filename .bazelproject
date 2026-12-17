@@ -1,9 +1,7 @@
 directories:
   # Add the directories you want added as source here
   # By default, we've added your entire workspace ('.')
-  # cpp
-  # third_party
-  .
+  python
 
 # Automatically includes all relevant targets under the 'directories' above
 derive_targets_from_directories: true
@@ -16,5 +14,5 @@ additional_languages:
   # android
   # dart
   # kotlin
-  # python
+  python
   # scala
