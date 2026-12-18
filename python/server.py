@@ -9,7 +9,7 @@ import logging
 import signal
 import sys
 import threading
-from typing import Sequence
+from typing import Any, Sequence
 
 import grpc
 
@@ -18,6 +18,7 @@ from python.backend.fake_backend import FakeBackend
 from python.backend.interfaces import LinuxCncBackendProtocol
 from python.backend.linuxcnc_backend import LinuxCncBackend
 from python.hal.hal_handler import HalHandler
+from python.preview.gcode_previewer import GCodePreviewer
 from python.reader.error_reader import ErrorBroadcaster, ErrorReader
 from python.reader.status_reader import StatusReader
 from python.service import LinuxCncServicer
@@ -50,6 +51,7 @@ def create_server(
     max_workers: int = 10,
     command_timeout: float = 5.0,
     error_poll_interval_s: float = 0.05,
+    gcode_module: Any | None = None,
 ) -> ServerHandle:
     """Build and bind a gRPC server backed by `backend` without starting it."""
     constants = backend.constants
@@ -63,6 +65,11 @@ def create_server(
         backend.command, constants, command_timeout=command_timeout
     )
     hal_handler = HalHandler(backend.hal, constants)
+    gcode_previewer = GCodePreviewer(
+        ini_channel=backend.ini,
+        stat_channel=backend.stat,
+        gcode_module=gcode_module,
+    )
 
     servicer = LinuxCncServicer(
         status_reader=status_reader,
@@ -71,6 +78,7 @@ def create_server(
         ini_channel=backend.ini,
         command_writer=command_writer,
         hal_handler=hal_handler,
+        gcode_previewer=gcode_previewer,
         stop_event=stop_event,
     )
 

@@ -1,0 +1,15 @@
+load("@rules_python//python:defs.bzl", "py_library")
+
+package(default_visibility = ["//python:__subpackages__"])
+
+py_library(
+    name = "gcode_previewer",
+    srcs = [
+        "__init__.py",
+        "gcode_previewer.py",
+    ],
+    deps = [
+        "//python/backend:interfaces",
+        "//python/proto:linuxcnc_py_proto",
+    ],
+)

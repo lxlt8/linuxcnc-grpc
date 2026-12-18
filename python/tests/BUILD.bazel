@@ -49,6 +49,21 @@ py_test(
 )
 
 py_test(
+    name = "test_gcode_previewer",
+    size = "small",
+    srcs = ["test_gcode_previewer.py"],
+    deps = [
+        "//python:server_lib",
+        "//python/backend:fake_backend",
+        "//python/backend:interfaces",
+        "//python/preview:gcode_previewer",
+        "//python/proto:linuxcnc_py_grpc",
+        "//python/proto:linuxcnc_py_proto",
+        "@pip//grpcio",
+    ],
+)
+
+py_test(
     name = "test_server_integration",
     size = "small",
     srcs = ["test_server_integration.py"],

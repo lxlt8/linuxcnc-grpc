@@ -11,6 +11,7 @@ import grpc
 
 from proto.linuxcnc import linuxcnc_pb2, linuxcnc_pb2_grpc
 from proto.linuxcnc.hal import component_pb2, pin_pb2
+from proto.linuxcnc.preview import scene_2d_pb2
 from proto.linuxcnc.status import message_pb2
 from python.backend.interfaces import (
     AlreadyExistsError,
@@ -22,6 +23,7 @@ from python.backend.interfaces import (
     NotFoundError,
 )
 from python.hal.hal_handler import HalHandler
+from python.preview.gcode_previewer import GCodePreviewer
 from python.reader.error_reader import ErrorBroadcaster, ErrorReader
 from python.reader.status_reader import StatusReader
 from python.writer.command_writer import CommandWriter
@@ -55,6 +57,7 @@ class LinuxCncServicer(linuxcnc_pb2_grpc.LinuxCncServicer):
         ini_channel: IniChannel,
         command_writer: CommandWriter,
         hal_handler: HalHandler,
+        gcode_previewer: GCodePreviewer | None = None,
         stop_event: threading.Event | None = None,
     ) -> None:
         self._status_reader = status_reader
@@ -63,6 +66,7 @@ class LinuxCncServicer(linuxcnc_pb2_grpc.LinuxCncServicer):
         self._ini_channel = ini_channel
         self._command_writer = command_writer
         self._hal_handler = hal_handler
+        self._gcode_previewer = gcode_previewer or GCodePreviewer(ini_channel)
         self._stop_event = stop_event or threading.Event()
 
     def _abort_for_exception(
@@ -624,4 +628,17 @@ class LinuxCncServicer(linuxcnc_pb2_grpc.LinuxCncServicer):
     ) -> linuxcnc_pb2.SendCommandResponse:
         return self._command_call(
             context, lambda: self._command_writer.set_analog_output(request)
+        )
+
+    # ---- G-code 2D Preview ----
+
+    def PreviewGCode(
+        self,
+        request: linuxcnc_pb2.PreviewGCodeRequest,
+        context: grpc.ServicerContext,
+    ) -> scene_2d_pb2.Scene2D:
+        return self._call(
+            context,
+            lambda: self._gcode_previewer.preview(request),
+            scene_2d_pb2.Scene2D,
         )

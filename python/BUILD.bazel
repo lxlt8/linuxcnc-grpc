@@ -13,6 +13,7 @@ py_library(
     deps = [
         "//python/backend:interfaces",
         "//python/hal:hal_handler",
+        "//python/preview:gcode_previewer",
         "//python/proto:linuxcnc_py_grpc",
         "//python/proto:linuxcnc_py_proto",
         "//python/reader:error_reader",
@@ -31,6 +32,7 @@ py_library(
         "//python/backend:interfaces",
         "//python/backend:linuxcnc_backend",
         "//python/hal:hal_handler",
+        "//python/preview:gcode_previewer",
         "//python/proto:linuxcnc_py_grpc",
         "//python/reader:error_reader",
         "//python/reader:status_reader",
